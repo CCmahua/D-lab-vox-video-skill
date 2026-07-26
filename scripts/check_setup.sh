@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# gbro-collage-broll environment self-check.
+# D-Lab Vox Video legacy environment self-check.
 # Exit 0 = all good; exit 1 = at least one item missing (details on stdout).
 
 set -u

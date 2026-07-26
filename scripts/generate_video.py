@@ -10,6 +10,7 @@ import argparse
 from concurrent.futures import ThreadPoolExecutor, as_completed
 import json
 import os
+from pathlib import Path
 import re
 import sys
 import time
@@ -21,6 +22,7 @@ from google import genai
 # Load local upload helper logic inline to prevent dependency issues
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 from upload_file import upload_file, wait_for_active
+from cost_report import build_cost_record, write_cost_report
 
 def get_api_key(args):
     """Retrieves API key from command args or environment."""
@@ -183,6 +185,7 @@ def download_video_file(file_uri, output_path, api_key):
 def generate_video(prompt, api_key, model="gemini-omni-flash-preview", aspect_ratio="16:9", duration=None, image_path=None, video_path=None, output_path="output.mp4", strip_audio=False, previous_interaction_id=None):
     """Creates an interaction with the video model and downloads the resulting video using the official google-genai SDK."""
     duration = parse_and_validate_duration(duration)
+    requested_duration_seconds = float(duration[:-1]) if duration else None
     input_parts = []
 
     # 1. Resolve and add image inputs (reference/start/end frames)
@@ -272,6 +275,12 @@ def generate_video(prompt, api_key, model="gemini-omni-flash-preview", aspect_ra
     
     # Download the final video
     download_video_file(video_uri, output_path, api_key)
+    return build_cost_record(
+        interaction=interaction,
+        model=model,
+        output_path=output_path,
+        requested_duration_seconds=requested_duration_seconds,
+    )
 
 def run_job(job, api_key):
     """Runs a single generation job inside a thread pool, catching exceptions."""
@@ -295,7 +304,7 @@ def run_job(job, api_key):
     print(f"[Parallel] Dispatching: '{prompt}' (Output: {output_path})")
     
     try:
-        generate_video(
+        cost = generate_video(
             prompt=prompt,
             api_key=api_key,
             model=model,
@@ -307,7 +316,14 @@ def run_job(job, api_key):
             strip_audio=strip_audio,
             previous_interaction_id=previous_interaction_id
         )
-        return {"job": job, "status": "SUCCESS", "output_path": output_path}
+        cost["id"] = job.get("id") or job.get("name")
+        cost["prompt"] = prompt
+        return {
+            "job": job,
+            "status": "SUCCESS",
+            "output_path": output_path,
+            "cost": cost,
+        }
     except Exception as e:
         print(f"[Parallel] Failed: '{prompt}' - Error: {e}", file=sys.stderr)
         return {"job": job, "status": "FAILED", "error": str(e)}
@@ -329,6 +345,10 @@ def main():
     parser.add_argument("--batch", help="Path to a JSON file containing an array of generation jobs")
     parser.add_argument("--prompts-file", help="Path to a text file containing one prompt per line to run in parallel")
     parser.add_argument("--concurrency", type=int, default=3, help="Maximum number of concurrent executions (default: 3)")
+    parser.add_argument(
+        "--cost-report",
+        help="Cost report JSON path; a Markdown report is written beside it",
+    )
 
     args = parser.parse_args()
 
@@ -385,7 +405,7 @@ def main():
             
         output_path = args.output if args.output else "media/output.mp4"
         try:
-            generate_video(
+            cost = generate_video(
                 prompt=args.prompt,
                 api_key=api_key,
                 model=args.model,
@@ -397,6 +417,14 @@ def main():
                 strip_audio=args.strip_audio,
                 previous_interaction_id=args.previous_interaction_id
             )
+            cost_path = (
+                args.cost_report
+                if args.cost_report
+                else str(Path(output_path).with_suffix(".cost-estimate.json"))
+            )
+            json_report, markdown_report = write_cost_report([cost], cost_path)
+            print(f"Cost estimate JSON: {json_report}")
+            print(f"Cost estimate Markdown: {markdown_report}")
             sys.exit(0)
         except Exception as e:
             print(f"Error: Generation failed: {e}", file=sys.stderr)
@@ -430,6 +458,28 @@ def main():
         else:
             print(f"  [{status_str}] '{prompt}' -> Error: {r.get('error')}")
     print("="*50)
+
+    cost_records = [
+        result["cost"]
+        for result in results
+        if result["status"] == "SUCCESS" and result.get("cost")
+    ]
+    if cost_records:
+        if args.cost_report:
+            cost_path = Path(args.cost_report)
+        elif args.batch:
+            cost_path = Path(args.batch).resolve().parent / "cost-estimate.json"
+        else:
+            cost_path = (
+                Path(args.prompts_file).resolve().parent / "cost-estimate.json"
+            )
+        json_report, markdown_report = write_cost_report(cost_records, cost_path)
+        total_cost = sum(
+            record["known_estimated_cost_usd"] for record in cost_records
+        )
+        print(f"Approximate known cost: ${total_cost:.4f} USD")
+        print(f"Cost estimate JSON: {json_report}")
+        print(f"Cost estimate Markdown: {markdown_report}")
 
     if failed_count > 0:
         sys.exit(1)

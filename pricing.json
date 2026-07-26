@@ -1,0 +1,12 @@
+{
+  "model": "gemini-omni-flash-preview",
+  "currency": "USD",
+  "as_of": "2026-07-26",
+  "source": "https://ai.google.dev/gemini-api/docs/pricing",
+  "standard_paid_tier": {
+    "input_usd_per_million_tokens": 1.5,
+    "video_output_usd_per_million_tokens": 17.5,
+    "video_output_tokens_per_second_720p": 5792
+  },
+  "disclaimer": "Estimate only. Google billing records and current pricing take precedence."
+}

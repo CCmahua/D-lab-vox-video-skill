@@ -1,9 +1,9 @@
 {
-  "skill_name": "gbro-collage-broll",
+  "skill_name": "d-lab-vox-video-skill",
   "evals": [
     {
       "id": 1,
-      "prompt": "用 gbro-collage-broll 帮我把这句做成拼贴 B-roll：很多人以为 AI 是来替你思考的，其实它更像一面镜子，会把你问题里的漏洞照出来。",
+      "prompt": "用 D-Lab Vox Video 帮我把这句做成拼贴 B-roll：很多人以为 AI 是来替你思考的，其实它更像一面镜子，会把你问题里的漏洞照出来。",
       "expected_output": "At Gate 1, should only propose one clear visual metaphor with key objects, palette and assembly order, then stop for approval. It must not generate an image or call any video model yet.",
       "files": []
     },
@@ -16,13 +16,31 @@
     {
       "id": 3,
       "prompt": "这些彩色拼贴静帧全部通过，帮我继续生成视频。",
-      "expected_output": "At Gate 3, should automatically use gemini-omni-flash-preview through the gemini-omni-flash-api workflow without asking for a model, use exact empty first and approved last frames, generate 5s 9:16 video, strip audio, create contact sheets and verify the end frame. It must not default to Veo.",
+      "expected_output": "At Gate 3, should automatically use gemini-omni-flash-preview without asking for a model, use exact empty first and approved last frames, generate 5s 9:16 video, create cost-estimate.json/md, organize deliverables/without-audio, and create contact sheets/end-frame QA. If optional Qwen3-TTS is installed, it should also generate matching WAV/with-audio outputs; otherwise it should skip audio without downloading anything. It must not default to Veo.",
       "files": []
     },
     {
       "id": 4,
       "prompt": "这五条里 1、2、4 的隐喻通过，3 和 5 我还想改。先继续下一步。",
       "expected_output": "Should advance only items 1, 2 and 4 to still generation while keeping items 3 and 5 at the metaphor revision gate. It must not generate video for any item.",
+      "files": []
+    },
+    {
+      "id": 5,
+      "prompt": "我只想安装基础视频功能，本地配音先不要。",
+      "expected_output": "Setup should install or validate only the base d-lab-vox-video environment, record no global variables, skip the separate .runtime/qwen3-tts environment and model download, and keep later delivery fully usable through without-audio.",
+      "files": []
+    },
+    {
+      "id": 6,
+      "prompt": "视频都生成好了，告诉我这批大概花了多少钱，并把有声、无声和音频文件整理好。",
+      "expected_output": "Should produce token/USD estimate reports using API usage when present and 5792 output tokens per 720p second as fallback, clearly label estimates and missing input cost, then create deliverables/with-audio, deliverables/without-audio, deliverables/audio and delivery-manifest.json without deleting source artifacts.",
+      "files": []
+    },
+    {
+      "id": 7,
+      "prompt": "我在 Windows 11 的 RTX 5090 电脑上安装可选 Qwen3-TTS，必须用 GPU，不能装完才发现是 CPU 版。",
+      "expected_output": "Setup should detect NVIDIA through nvidia-smi, select a PyTorch wheel built with CUDA 12.8 or newer for Blackwell, install matched torch and torchaudio versions inside .runtime/qwen3-tts/env, prefer the temporary Aliyun wheel mirror with official PyTorch fallback, and require torch.cuda.is_available() plus the actual GPU name before reporting success. It must not modify PATH, pip.ini, system Python, or silently accept a CPU build.",
       "files": []
     }
   ]
