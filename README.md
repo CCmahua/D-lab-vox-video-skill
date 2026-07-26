@@ -158,5 +158,3 @@ project/
 ## 致谢
 
 感谢原始项目 [gbro-collage-broll](https://github.com/pyang5166/gbro-collage-broll) 为拼贴视频工作流提供基础。
-
-D-Lab 在此基础上增加了跨平台环境安装、国内镜像、本地密钥管理、费用估算、可选 Qwen3-TTS 配音和交付文件整理等功能。
