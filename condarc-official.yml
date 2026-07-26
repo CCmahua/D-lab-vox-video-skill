@@ -1,0 +1,11 @@
+channels:
+  - conda-forge
+show_channel_urls: true
+channel_priority: strict
+ssl_verify: true
+default_channels:
+  - https://repo.anaconda.com/pkgs/main
+  - https://repo.anaconda.com/pkgs/r
+  - https://repo.anaconda.com/pkgs/msys2
+custom_channels:
+  conda-forge: https://conda.anaconda.org

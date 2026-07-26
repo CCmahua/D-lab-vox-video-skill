@@ -1,0 +1,6 @@
+interface:
+  display_name: "D-Lab Vox Video"
+  short_description: "将口播生成拼贴短视频，并输出费用估算与可选本地配音"
+  default_prompt: "Use $d-lab-vox-video-skill to 把这段口播做成拼贴风格 B-roll，并在确认画面后生成费用报告和分类交付。"
+policy:
+  allow_implicit_invocation: true

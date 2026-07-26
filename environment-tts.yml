@@ -1,0 +1,10 @@
+channels:
+  - conda-forge
+dependencies:
+  - python=3.12
+  - libsndfile
+  - pip
+  - pip:
+      - "qwen-tts==0.1.1"
+      - "modelscope"
+      - "huggingface_hub"
